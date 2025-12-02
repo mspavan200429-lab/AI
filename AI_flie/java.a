@@ -1,0 +1,73 @@
+import java.util.*;
+
+public class TowerOfHanoi_AStar {
+
+    static class State {
+        String a, b, c;
+        List<String> moves;
+        int cost;
+
+        State(String a, String b, String c, List<String> moves, int cost) {
+            this.a = a;
+            this.b = b;
+            this.c = c;
+            this.moves = new ArrayList<>(moves);
+            this.cost = cost;
+        }
+
+        int heuristic() {
+            return 3 - c.length(); // disks not in correct position
+        }
+
+        int f() {
+            return cost + heuristic();
+        }
+    }
+
+    static boolean isGoal(State s) {
+        return s.a.isEmpty() && s.b.isEmpty() && s.c.equals("321");
+    }
+
+    public static void main(String[] args) {
+        PriorityQueue<State> pq = new PriorityQueue<>(Comparator.comparingInt(State::f));
+
+        State start = new State("321", "", "", new ArrayList<>(), 0);
+        pq.add(start);
+
+        System.out.println("A* Solution (Tower of Hanoi 3 Disks):");
+
+        while (!pq.isEmpty()) {
+            State cur = pq.poll();
+
+            if (isGoal(cur)) {
+                for (String move : cur.moves)
+                    System.out.println(move);
+                return;
+            }
+
+            String[] pegs = {cur.a, cur.b, cur.c};
+            char[] names = {'A', 'B', 'C'};
+
+            for (int from = 0; from < 3; from++) {
+                if (pegs[from].isEmpty()) continue;
+                char disk = pegs[from].charAt(pegs[from].length() - 1);
+
+                for (int to = 0; to < 3; to++) {
+                    if (from == to) continue;
+
+                    if (pegs[to].isEmpty() || pegs[to].charAt(pegs[to].length() - 1) > disk) {
+                        String[] newPegs = Arrays.copyOf(pegs, 3);
+
+                        newPegs[from] = newPegs[from].substring(0, newPegs[from].length() - 1);
+                        newPegs[to] = newPegs[to] + disk;
+
+                        List<String> newMoves = new ArrayList<>(cur.moves);
+                        newMoves.add("Move disk " + disk + " from " + names[from] + " to " + names[to]);
+
+                        pq.add(new State(newPegs[0], newPegs[1], newPegs[2], newMoves, cur.cost + 1));
+                    }
+                }
+            }
+        }
+    }
+}
